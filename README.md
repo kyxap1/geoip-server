@@ -16,7 +16,7 @@ A high-performance GeoIP server built with Go that provides IP geolocation infor
 - **Docker Support**: Multi-stage Alpine-based Docker image (linux/amd64, linux/arm64)
 - **CLI Interface**: Full command-line interface for configuration
 - **High Performance**: Optimized for low latency and high throughput
-- **Security**: Built-in rate limiting and security headers
+- **Security**: Security headers (rate limiting belongs in the reverse proxy)
 - **Monitoring**: Health check endpoints and metrics
 - **Database Integrity**: SHA256 checksum verification and corruption detection
 

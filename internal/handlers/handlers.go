@@ -261,23 +261,23 @@ func (h *APIHandler) XMLHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Create XML wrapper
+	// Matches freegeoip: <Response> root, tab indent, no XML declaration.
 	type XMLResponse struct {
-		XMLName xml.Name `xml:"geoip"`
+		XMLName xml.Name `xml:"Response"`
 		*types.GeoIPInfo
 	}
 
 	response := XMLResponse{GeoIPInfo: info}
 
-	// Set content type and write XML header
 	w.Header().Set("Content-Type", "application/xml")
-	if _, err := w.Write([]byte(xml.Header)); err != nil {
-		h.logger.Errorf("Failed to write XML header: %v", err)
-		return
-	}
-	if err := xml.NewEncoder(w).Encode(response); err != nil {
+	enc := xml.NewEncoder(w)
+	enc.Indent("", "\t")
+	if err := enc.Encode(response); err != nil {
 		h.sendXMLError(w, http.StatusInternalServerError, "Failed to encode XML response")
 		return
+	}
+	if _, err := w.Write([]byte("\n")); err != nil {
+		h.logger.Errorf("Failed to write XML response: %v", err)
 	}
 }
 
@@ -309,33 +309,22 @@ func (h *APIHandler) CSVHandler(w http.ResponseWriter, r *http.Request) {
 	// Set content type
 	w.Header().Set("Content-Type", "text/csv")
 
-	// Create CSV writer
+	// Matches freegeoip: single CRLF-terminated row, no header, coordinates with 4 decimals.
 	writer := csv.NewWriter(w)
+	writer.UseCRLF = true
 	defer writer.Flush()
 
-	// Write header
-	headers := []string{
-		"ip", "country", "country_code", "region", "region_code",
-		"city", "latitude", "longitude", "postal_code", "timezone",
-		"asn", "asn_org", "isp",
-	}
-	if err := writer.Write(headers); err != nil {
-		h.sendCSVError(w, http.StatusInternalServerError, "Failed to write CSV header")
-		return
-	}
-
-	// Write data
 	record := []string{
 		info.IP,
-		info.Country,
 		info.CountryCode,
-		info.Region,
+		info.Country,
 		info.RegionCode,
+		info.Region,
 		info.City,
-		strconv.FormatFloat(info.Latitude, 'f', 6, 64),
-		strconv.FormatFloat(info.Longitude, 'f', 6, 64),
 		info.PostalCode,
 		info.TimeZone,
+		strconv.FormatFloat(info.Latitude, 'f', 4, 64),
+		strconv.FormatFloat(info.Longitude, 'f', 4, 64),
 		strconv.FormatUint(uint64(info.ASN), 10),
 		info.ASNOrg,
 		info.ISP,

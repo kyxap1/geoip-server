@@ -33,7 +33,7 @@ func TestGeoIPInfo_JSONSerialization(t *testing.T) {
 				ASNOrg:      "Google LLC",
 				ISP:         "Google LLC",
 			},
-			expected: `{"ip":"8.8.8.8","country":"United States","country_code":"US","region":"California","region_code":"CA","city":"Mountain View","latitude":37.386,"longitude":-122.0838,"postal_code":"94035","timezone":"America/Los_Angeles","asn":15169,"asn_org":"Google LLC","isp":"Google LLC"}`,
+			expected: `{"ip":"8.8.8.8","country_code":"US","country_name":"United States","region_code":"CA","region_name":"California","city":"Mountain View","zip_code":"94035","time_zone":"America/Los_Angeles","latitude":37.386,"longitude":-122.0838,"asn":15169,"asn_org":"Google LLC","isp":"Google LLC"}`,
 		},
 		{
 			name: "Minimal GeoIP data",
@@ -42,12 +42,12 @@ func TestGeoIPInfo_JSONSerialization(t *testing.T) {
 				Country:     "",
 				CountryCode: "",
 			},
-			expected: `{"ip":"192.168.1.1","country":"","country_code":"","region":"","region_code":"","city":"","latitude":0,"longitude":0,"postal_code":"","timezone":"","asn":0,"asn_org":"","isp":""}`,
+			expected: `{"ip":"192.168.1.1","country_code":"","country_name":"","region_code":"","region_name":"","city":"","zip_code":"","time_zone":"","latitude":0,"longitude":0,"asn":0,"asn_org":"","isp":""}`,
 		},
 		{
 			name:     "Zero values",
 			geoInfo:  GeoIPInfo{},
-			expected: `{"ip":"","country":"","country_code":"","region":"","region_code":"","city":"","latitude":0,"longitude":0,"postal_code":"","timezone":"","asn":0,"asn_org":"","isp":""}`,
+			expected: `{"ip":"","country_code":"","country_name":"","region_code":"","region_name":"","city":"","zip_code":"","time_zone":"","latitude":0,"longitude":0,"asn":0,"asn_org":"","isp":""}`,
 		},
 	}
 
@@ -236,19 +236,19 @@ func TestGeoIPInfo_FieldTags(t *testing.T) {
 		xmlTag  string
 		csvTag  string
 	}{
-		"IP":          {"ip", "ip", "ip"},
-		"Country":     {"country", "country", "country"},
-		"CountryCode": {"country_code", "country_code", "country_code"},
-		"Region":      {"region", "region", "region"},
-		"RegionCode":  {"region_code", "region_code", "region_code"},
-		"City":        {"city", "city", "city"},
-		"Latitude":    {"latitude", "latitude", "latitude"},
-		"Longitude":   {"longitude", "longitude", "longitude"},
-		"PostalCode":  {"postal_code", "postal_code", "postal_code"},
-		"TimeZone":    {"timezone", "timezone", "timezone"},
-		"ASN":         {"asn", "asn", "asn"},
-		"ASNOrg":      {"asn_org", "asn_org", "asn_org"},
-		"ISP":         {"isp", "isp", "isp"},
+		"IP":          {"ip", "IP", "ip"},
+		"Country":     {"country_name", "CountryName", "country_name"},
+		"CountryCode": {"country_code", "CountryCode", "country_code"},
+		"Region":      {"region_name", "RegionName", "region_name"},
+		"RegionCode":  {"region_code", "RegionCode", "region_code"},
+		"City":        {"city", "City", "city"},
+		"Latitude":    {"latitude", "Latitude", "latitude"},
+		"Longitude":   {"longitude", "Longitude", "longitude"},
+		"PostalCode":  {"zip_code", "ZipCode", "zip_code"},
+		"TimeZone":    {"time_zone", "TimeZone", "time_zone"},
+		"ASN":         {"asn", "ASN", "asn"},
+		"ASNOrg":      {"asn_org", "ASNOrg", "asn_org"},
+		"ISP":         {"isp", "ISP", "isp"},
 	}
 
 	for i := 0; i < geoType.NumField(); i++ {

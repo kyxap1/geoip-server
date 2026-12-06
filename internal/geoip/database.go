@@ -5,6 +5,7 @@ import (
 	"compress/gzip"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"io"
 	"net"
@@ -21,6 +22,11 @@ import (
 	geoip2 "github.com/oschwald/geoip2-golang"
 	"github.com/sirupsen/logrus"
 )
+
+var downloadClient = &http.Client{Timeout: 10 * time.Minute}
+
+// Caps decompressed size; GeoLite2-City is ~60 MB, so a truncated file fails verification instead of filling the disk.
+const maxMMDBSize = 1 << 30
 
 // DatabaseManager handles GeoIP database operations with caching and connection pooling
 type DatabaseManager struct {
@@ -310,8 +316,6 @@ func (dm *DatabaseManager) finalizeUpdate() error {
 
 // downloadAndVerifyDatabase downloads and verifies a single database
 func (dm *DatabaseManager) downloadAndVerifyDatabase(url, name, tempDir string) (*DatabaseInfo, error) {
-	dm.logger.Debugf("Downloading from URL: %s", url)
-
 	// Download and extract the .mmdb file
 	tempPath := filepath.Join(tempDir, name+".mmdb")
 	if err := dm.downloadAndExtractMMDB(url, tempPath); err != nil {
@@ -332,9 +336,10 @@ func (dm *DatabaseManager) downloadAndVerifyDatabase(url, name, tempDir string) 
 // downloadAndExtractMMDB downloads a tar.gz file and extracts the .mmdb file
 func (dm *DatabaseManager) downloadAndExtractMMDB(url, outputPath string) error {
 	// Download the tar.gz file
-	resp, err := http.Get(url)
+	resp, err := downloadClient.Get(url)
 	if err != nil {
-		return fmt.Errorf("failed to download database: %w", err)
+		// The *url.Error wrapper embeds the URL, which carries the license key.
+		return fmt.Errorf("failed to download database: %w", errors.Unwrap(err))
 	}
 	defer func() {
 		if err := resp.Body.Close(); err != nil {
@@ -387,7 +392,7 @@ func (dm *DatabaseManager) extractMMDBFromTar(tarReader *tar.Reader, outputPath 
 				}
 			}()
 
-			if _, err := io.Copy(outFile, tarReader); err != nil {
+			if _, err := io.Copy(outFile, io.LimitReader(tarReader, maxMMDBSize)); err != nil {
 				return fmt.Errorf("failed to extract database: %w", err)
 			}
 

@@ -77,7 +77,7 @@ test-bench:
 # Build Docker image (for local development)
 docker-build:
 	@echo "Building Docker image..."
-	@docker build --build-arg DATE="$(shell date -u +%Y%m%d-%H%M%S)" -t geoip-server:latest .
+	@docker build -t geoip-server:latest .
 
 # CI pipeline - full check sequence
 ci: deps verify vet lint test-race

@@ -13,7 +13,7 @@ A high-performance GeoIP server built with Go that provides IP geolocation infor
 - **Backup & Rollback**: Automatic backups with rollback capabilities
 - **TLS Support**: Self-signed certificate generation and custom certificate support
 - **Comprehensive Logging**: Nginx-style access logs with customizable formats
-- **Docker Support**: Multi-stage Amazon Linux 2023-based Docker image
+- **Docker Support**: Multi-stage Alpine-based Docker image (linux/amd64, linux/arm64)
 - **CLI Interface**: Full command-line interface for configuration
 - **High Performance**: Optimized for low latency and high throughput
 - **Security**: Built-in rate limiting and security headers
@@ -100,20 +100,22 @@ curl http://localhost/health
 ```json
 {
   "ip": "8.8.8.8",
-  "country": "United States",
   "country_code": "US",
-  "region": "California",
+  "country_name": "United States",
   "region_code": "CA",
+  "region_name": "California",
   "city": "Mountain View",
+  "zip_code": "94043",
+  "time_zone": "America/Los_Angeles",
   "latitude": 37.4056,
   "longitude": -122.0775,
-  "postal_code": "94043",
-  "timezone": "America/Los_Angeles",
   "asn": 15169,
   "asn_org": "Google LLC",
   "isp": "Google LLC"
 }
 ```
+
+Field names and the XML/CSV layouts match the freegeoip API: XML has a `<Response>` root with PascalCase tags, CSV is a single row without a header in the same column order as JSON.
 
 ## Configuration
 

@@ -239,7 +239,7 @@ func TestXMLHandler(t *testing.T) {
 
 				// Parse XML response
 				type XMLResponse struct {
-					XMLName xml.Name `xml:"geoip"`
+					XMLName xml.Name `xml:"Response"`
 					*types.GeoIPInfo
 				}
 
@@ -341,9 +341,8 @@ func TestCSVHandler(t *testing.T) {
 					t.Errorf("CSV response should contain IP %s", tt.expectedIP)
 				}
 
-				// Check if CSV has header
-				if !strings.Contains(body, "ip,country") {
-					t.Error("CSV response should contain headers")
+				if !strings.HasPrefix(body, tt.expectedIP+",") {
+					t.Errorf("CSV response should start with the IP and have no header row, got %q", body)
 				}
 			}
 		})
@@ -1241,12 +1240,8 @@ func TestAPIHandler_XMLHandlerErrors(t *testing.T) {
 		}
 
 		body := w.Body.String()
-		if !strings.Contains(body, "<?xml version=\"1.0\" encoding=\"UTF-8\"?>") {
-			t.Error("Expected XML header in response")
-		}
-
-		if !strings.Contains(body, "<geoip>") {
-			t.Error("Expected geoip XML root element")
+		if !strings.HasPrefix(body, "<Response>\n\t<IP>8.8.8.8</IP>\n") {
+			t.Errorf("Expected freegeoip-style XML without declaration, got %q", body)
 		}
 
 		if !strings.Contains(body, "8.8.8.8") {
@@ -1319,19 +1314,9 @@ func TestAPIHandler_CSVHandlerErrors(t *testing.T) {
 		}
 
 		body := w.Body.String()
-		lines := strings.Split(strings.TrimSpace(body), "\n")
-		if len(lines) < 2 {
-			t.Error("Expected at least header and data rows in CSV response")
-		}
-
-		// Check header
-		if !strings.Contains(lines[0], "ip,country,country_code") {
-			t.Error("Expected CSV headers in first line")
-		}
-
-		// Check data
-		if !strings.Contains(lines[1], "8.8.8.8") {
-			t.Error("Expected IP address in CSV data")
+		want := "8.8.8.8,US,United States,CA,California,Mountain View,94043,America/Los_Angeles,37.4056,-122.0775,15169,Google LLC,Google LLC\r\n"
+		if body != want {
+			t.Errorf("Expected freegeoip-style CSV row\nwant %q\n got %q", want, body)
 		}
 	})
 }
